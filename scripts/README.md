@@ -5,3 +5,5 @@ These scripts hit the Github API using Python 3.14. You will need a [personal ac
 [Create a new fine-grained token](https://github.com/settings/personal-access-tokens) for "All repositories", adding the following Repository permissions:
 
 - Pull requests (read-only)
+
+Then run `make collect`.
