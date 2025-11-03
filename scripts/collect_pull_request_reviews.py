@@ -183,7 +183,7 @@ if __name__ == '__main__':
     to_date = date.strptime(os.getenv("COLLECT_TO_DATE"), "%Y-%m-%d")
     print(f"Running from {from_date} to {to_date}")
 
-    client = get_github_client(api_token, seconds_between_requests=0.25)
+    client = get_github_client(api_token, seconds_between_requests=0.15)
     # client.requester._logger.setLevel(logging.DEBUG)
 
     # Aim for ~500 results per page
