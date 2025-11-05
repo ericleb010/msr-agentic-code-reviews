@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "8a6848a372eb915e1e8df6c659f2e19fd54d8c39a878e9c4d1acc4d4dfa4d306"
+            "sha256": "728284fc1c1ce40e3fc04fdfd9269f2c676b7cb3efc0ee757d5e313975d653b9"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -1551,6 +1551,14 @@
             ],
             "markers": "python_version >= '3.9'",
             "version": "==4.15.0"
+        },
+        "unidiff": {
+            "hashes": [
+                "sha256:2e5f0162052248946b9f0970a40e9e124236bf86c82b70821143a6fc1dea2574",
+                "sha256:c93bf2265cc1ba2a520e415ab05da587370bc2a3ae9e0414329f54f0c2fc09e8"
+            ],
+            "index": "pypi",
+            "version": "==0.7.5"
         },
         "uri-template": {
             "hashes": [

@@ -29,6 +29,7 @@ def find_agent_pull_requests(
         "pr_no_reviews": 0,
         "pr_reviewed_by_other_bots": 0,
         "pr_review_missing_info": 0,
+        "pr_review_after_merged": 0,
         "other_bots": set(),
         "review_total": 0,
     }
@@ -110,6 +111,11 @@ def find_agent_pull_requests(
                             stats["pr_reviewed_by_other_bots"] += 1
                             stats["other_bots"].add(review.user.login)
                             break
+
+                        # Filters reviews reviewed after PR was merged
+                        if review.submitted_at > pr.pull_request.merged_at:
+                            stats["pr_review_after_merged"] += 1
+                            continue
 
                         pr_reviews.append({
                             "id": review.id,

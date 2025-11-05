@@ -3,8 +3,13 @@ from github import Github, Auth
 import os
 from typing import Tuple
 
+# Exhaustive data collection
 pr_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pull_requests")
 pr_review_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pull_request_reviews")
+
+# Sampled data collection
+sampled_pr_review_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pull_request_reviews_sampled")
+sampled_pr_review_comment_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pr_review_comments_sampled")
 
 def load_env() -> Tuple[str]:
     load_dotenv()

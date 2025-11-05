@@ -8,6 +8,7 @@ pygithub = "*"
 jupyter = "*"
 dotenv = "*"
 pyarrow = "*"
+unidiff = "*"
 
 [dev-packages]
 
