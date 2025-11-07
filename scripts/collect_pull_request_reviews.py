@@ -195,8 +195,8 @@ if __name__ == '__main__':
     # Aim for ~500 results per page
     # Tuple format: (agent_name, day_spacing)
     agents: List[Tuple[str, int]] = [
-        ("amazon-q-developer", 30),
         ("cursor", 15),
+        ("greptile-apps", 15),
         ("sourcery-ai", 10),
         ("chatgpt-codex-connector", 8),
         ("gemini-code-assist", 5),
