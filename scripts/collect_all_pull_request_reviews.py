@@ -91,7 +91,7 @@ def find_agent_pull_requests(
 
                 # Look for reviews for this PR. 
                 # Using this hack because getting a real PullRequest from the library uses another API call.
-                # See: https://github.com/PyGithub/PyGithub/blob/main/github/PullRequest.py#L777
+                # See: https://github.com/PyGithub/PyGithub/blob/22263b72f11af16a4fc616159d01bba57771fa51/github/PullRequest.py#L777
                 reviews = PaginatedList(PullRequestReview, pr.requester, f"{pr_url}/reviews", None)
 
                 pr_reviews = []

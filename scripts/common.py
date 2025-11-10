@@ -9,7 +9,9 @@ pr_review_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pull_requ
 
 # Sampled data collection
 sampled_pr_review_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pull_request_reviews_sampled")
-sampled_pr_review_comment_dir = os.path.join(os.path.dirname(__file__), "..", "data", "pr_review_comments_sampled")
+sampled_pr_review_comment_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_review_comments_sampled")
+sampled_pr_review_commit_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_review_commits_sampled")
+sampled_pr_response_comments_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq2_response_comments_sampled")
 
 def load_env() -> Tuple[str]:
     load_dotenv()
