@@ -2,11 +2,13 @@ from datetime import datetime, timezone
 from github import Github
 from github.Commit import Commit
 from github.Comparison import Comparison
+from github.GithubObject import _NotSetType
 from github.File import File
 from github.PaginatedList import PaginatedList
 from github.PullRequestComment import PullRequestComment
 import io
 import json
+import logging
 import math
 import os
 import pathlib
@@ -34,6 +36,7 @@ def find_agent_review_comments(
         "reviews_with_rewritten_tree": [],
         "review_comments_total": 0,
         "review_comments_not_start_of_thread": 0,
+        "review_comments_no_suggestion": 0,
         "review_commits_total": 0,
         "review_commit_files": 0,
         "review_commits_from_merge": 0,
@@ -49,8 +52,8 @@ def find_agent_review_comments(
         stats["reviews"] += 1
 
         # Report percentage at regular intervals
-        if stats["reviews"] >= (progress + 1) * progress_log_spacing:
-            progress += 1
+        if stats["reviews"] >= math.ceil((progress + 1) * progress_log_spacing):
+            progress = math.floor(stats["reviews"] / progress_log_spacing)
             print(f"Progress report: {progress}%")
 
         review_json = json.loads(review_json_str)
@@ -67,8 +70,13 @@ def find_agent_review_comments(
             try:
                 # Ignore any reply comments, since we're looking for review content.
                 # Warning suppression: the typing is incorrect here -- in_reply_to_id is optional.
-                if comment.in_reply_to_id is not None: # type: ignore
+                if not isinstance(comment._in_reply_to_id, _NotSetType): # type: ignore
                     stats["review_comments_not_start_of_thread"] += 1
+                    continue
+
+                # Ignore any reply comments that don't have a suggested code snippet.
+                if comment.body.rfind("```suggestion") == -1:
+                    stats["review_comments_no_suggestion"] += 1
                     continue
 
                 reviewed_files.append(comment.path)

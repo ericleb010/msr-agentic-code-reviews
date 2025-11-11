@@ -1,8 +1,11 @@
+from datetime import datetime
 from github import Github
+from github.GithubObject import _NotSetType
 from github.PaginatedList import PaginatedList
 from github.PullRequestComment import PullRequestComment
 import io
 import json
+import logging
 import math
 import os
 import pathlib
@@ -37,18 +40,24 @@ def find_review_response_comments(
         stats["review_comments"] += 1
 
         # Report percentage at regular intervals
-        if stats["review_comments"] >= (progress + 1) * progress_log_spacing:
-            progress += 1
+        if stats["review_comments"] >= math.ceil((progress + 1) * progress_log_spacing):
+            progress = math.floor(stats["review_comments"] / progress_log_spacing)
             print(f"Progress report: {progress}%")
 
         review_comment_json = json.loads(review_comment_json_str)
 
         review_comment_id = review_comment_json["id"]
         review_comment_author = review_comment_json["user_login"]
+        review_comment_created = datetime.fromisoformat(review_comment_json["created_at"])
 
         # See: https://github.com/PyGithub/PyGithub/blob/22263b72f11af16a4fc616159d01bba57771fa51/github/PullRequest.py#L688
         pr_url = review_comment_json["pr_url"]
-        comments = PaginatedList(PullRequestComment, client.requester, f"{pr_url}/comments", None)
+        comments = PaginatedList(
+            PullRequestComment, 
+            client.requester, 
+            f"{pr_url}/comments", 
+            {"since": review_comment_created.strftime("%Y-%m-%dT%H:%M:%SZ")},
+        )
 
         response_comments = []
 
@@ -56,7 +65,10 @@ def find_review_response_comments(
             try:
                 # Ignore any PR comments not in response to our target review comment.
                 # Warning suppression: the typing is incorrect here -- in_reply_to_id is optional.
-                if comment.in_reply_to_id is None or comment.in_reply_to_id != review_comment_id: # type: ignore
+                if isinstance(comment._in_reply_to_id, _NotSetType): # type: ignore
+                    continue
+
+                if comment.in_reply_to_id != review_comment_id:
                     continue
 
                 # Track when the agent responds to its own thread.

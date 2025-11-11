@@ -2,7 +2,7 @@
 
 All ZIP files contain JSONL files, partitioned by AI agent. You can run a new data collection script by executing the appropriate `make` target. You'll need to ensure there is no `.zip` file in the way first though.
 
-All data is currently stored using [Git LFS](https://git-lfs.com/), so pushing any changes to these files will require its installation.
+All data is currently stored using [Git LFS](https://git-lfs.com/).
 
 ## TODO:
 
