@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from github import Github
 from github.Commit import Commit
 from github.Comparison import Comparison
@@ -77,20 +77,20 @@ def find_agent_review_comments(
                 review_comments.append({
                     "id": comment.id,
                     "url": comment.url,
-                    "pr_review_id": comment.pull_request_review_id,
+                    "review_id": comment.pull_request_review_id,
+                    "pr_url": comment.pull_request_url,
                     "user_login": comment.user.login,
                     "user_type": comment.user.type,
+                    "reactions": comment.reactions,
+                    "created_at": comment.created_at.isoformat(),
+                    "html_url": comment.html_url,
                     "file_path": comment.path,
-                    "diff": comment.diff_hunk,
                     "start_side": comment.start_side,
                     "side": comment.side,
                     "original_start_line": comment.original_start_line,
                     "original_line": comment.original_line,
                     "start_line": comment.start_line,
                     "line": comment.line,
-                    "reactions": comment.reactions,
-                    "created_at": comment.created_at.isoformat(),
-                    "html_url": comment.html_url,
                     "body": comment.body,
                 })
 
@@ -111,13 +111,15 @@ def find_agent_review_comments(
             stats["reviews_no_comments"].append(review_json["id"])
             continue
 
+        stats["review_comments_total"] += len(review_comments)
+
         # See: https://github.com/PyGithub/PyGithub/blob/22263b72f11af16a4fc616159d01bba57771fa51/github/PullRequest.py#L707
         pr_url = review_json["pr_url"]
         commits = PaginatedList(Commit, client.requester, f"{pr_url}/commits", None)
 
         review_commit_ids = []
         repo_url_base = ""
-        latest_commit_date = datetime(0, 0, 0)
+        latest_commit_date = datetime(1, 1, 1, tzinfo=timezone.utc)
         target_commit_sha = review_json["target_commit"]
 
         found_review_commit = False
@@ -126,7 +128,7 @@ def find_agent_review_comments(
             try:
                 commit_sha = commit.sha
                 commit_date = commit.commit.committer.date
-                repo_url_base = commit.url.removesuffix(f"commits/{commit_sha}")
+                repo_url_base = commit.url.removesuffix(f"/commits/{commit_sha}")
 
                 if commit_sha == target_commit_sha:
                     found_review_commit = True
@@ -163,6 +165,8 @@ def find_agent_review_comments(
         if len(review_commit_ids) == 0:
             continue
 
+        stats["review_commits_total"] += len(review_commit_ids)
+
         patches = []
 
         try:
@@ -185,6 +189,7 @@ def find_agent_review_comments(
                     "review_id": review_json["id"],
                     "review_url": review_json["url"],
                     "review_html_url": review_json["html_url"],
+                    "pr_url": review_json["pr_url"],
                     "compare_url": comparison.url,
                     "compare_html_url": comparison.html_url,
                     "base_sha": target_commit_sha,
@@ -197,10 +202,7 @@ def find_agent_review_comments(
 
         except Exception:
             print(f"Got error on comparison: {compare_url}")
-            print(traceback.format_exc())            
-
-        stats["review_comments_total"] += len(review_comments)
-        stats["review_commits_total"] += len(review_commit_ids)
+            print(traceback.format_exc())
 
         for comment in review_comments:
             json.dump(comment, review_comment_file)
@@ -229,7 +231,7 @@ if __name__ == '__main__':
         agent_name = review_file_path.stem
 
         review_count = 0
-        with open(review_file_path, "rbU") as f:
+        with open(review_file_path, "rb") as f:
             review_count = sum(1 for _ in f)
 
         with (
