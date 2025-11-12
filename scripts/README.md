@@ -6,4 +6,4 @@ These scripts hit the Github API using Python 3.14. You will need a [personal ac
 
 - Pull requests (read-only)
 
-Then run `make collect`.
+You can run these easily using the `collect` make targets. You may be prompted to create empty folders though.
