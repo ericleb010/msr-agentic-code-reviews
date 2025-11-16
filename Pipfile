@@ -9,6 +9,9 @@ jupyter = "*"
 dotenv = "*"
 pyarrow = "*"
 unidiff = "*"
+pandas = "*"
+matplotlib = "*"
+seaborn = "*"
 
 [dev-packages]
 
