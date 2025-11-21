@@ -30,10 +30,12 @@ def find_agent_review_comments(
     # If value is a list, then we need to remove the review IDs from our dataset and re-sample.
     stats = {
         "reviews": 0,
-        "reviews_no_comments": [],
-        "reviews_too_many_comments": [],
+        "reviews_no_comments": 0,
+        "reviews_too_many_comments": 0,
         "reviews_no_review_commits": 0,
-        "reviews_with_rewritten_tree": [],
+        "reviews_with_rewritten_tree": 0,
+        "reviews_could_not_reach": 0,
+        "reviews_not_by_agent": 0,
         "review_comments_total": 0,
         "review_comments_not_start_of_thread": 0,
         "review_comments_no_suggestion": 0,
@@ -42,21 +44,27 @@ def find_agent_review_comments(
         "review_commits_from_merge": 0,
     }
 
-    progress = 0 # out of 100
-    progress_log_spacing = review_count / 100
-
+    log_count = 0
+    number_of_logs = 10
+    progress_log_spacing = review_count / number_of_logs
     start = time.time()
+
     print(f"Searching samples for {agent_app_name}")
+    agent_app_login = f"{agent_app_name}[bot]"
 
     for review_json_str in review_file:
         stats["reviews"] += 1
 
         # Report percentage at regular intervals
-        if stats["reviews"] >= math.ceil((progress + 1) * progress_log_spacing):
-            progress = math.floor(stats["reviews"] / progress_log_spacing)
-            print(f"Progress report: {progress}%")
+        if stats["reviews"] >= math.ceil((log_count + 1) * progress_log_spacing):
+            log_count += 1
+            print(f"Progress report: {round(log_count * (100 / number_of_logs))}%")
 
         review_json = json.loads(review_json_str)
+
+        if review_json["user_login"] != agent_app_login:
+            stats["reviews_not_by_agent"] += 1
+            continue
 
         # See: https://github.com/PyGithub/PyGithub/blob/22263b72f11af16a4fc616159d01bba57771fa51/github/PullRequest.py#L700
         review_url = review_json["url"]
@@ -66,57 +74,62 @@ def find_agent_review_comments(
         reviewed_files = []
         skip_review = False
 
-        for comment in comments:
-            try:
-                # Ignore any reply comments, since we're looking for review content.
-                # Warning suppression: the typing is incorrect here -- in_reply_to_id is optional.
-                if not isinstance(comment._in_reply_to_id, _NotSetType): # type: ignore
-                    stats["review_comments_not_start_of_thread"] += 1
-                    continue
+        try:
+            for comment in comments:
+                try:
+                    # Ignore any reply comments, since we're looking for review content.
+                    # Warning suppression: the typing is incorrect here -- in_reply_to_id is optional.
+                    if not isinstance(comment._in_reply_to_id, _NotSetType): # type: ignore
+                        stats["review_comments_not_start_of_thread"] += 1
+                        continue
 
-                # Ignore any reply comments that don't have a suggested code snippet.
-                if comment.body.rfind("```suggestion") == -1:
-                    stats["review_comments_no_suggestion"] += 1
-                    continue
+                    # Ignore any reply comments that don't have a suggested code snippet.
+                    if comment.body.rfind("```suggestion") == -1:
+                        stats["review_comments_no_suggestion"] += 1
+                        continue
 
-                reviewed_files.append(comment.path)
+                    reviewed_files.append(comment.path)
 
-                # Some of these properties will force a call to /pulls/comments/{comment_id}.
-                review_comments.append({
-                    "id": comment.id,
-                    "url": comment.url,
-                    "review_id": comment.pull_request_review_id,
-                    "pr_url": comment.pull_request_url,
-                    "user_login": comment.user.login,
-                    "user_type": comment.user.type,
-                    "reactions": comment.reactions,
-                    "created_at": comment.created_at.isoformat(),
-                    "html_url": comment.html_url,
-                    "file_path": comment.path,
-                    "start_side": comment.start_side,
-                    "side": comment.side,
-                    "original_start_line": comment.original_start_line,
-                    "original_line": comment.original_line,
-                    "start_line": comment.start_line,
-                    "line": comment.line,
-                    "body": comment.body,
-                })
+                    # Some of these properties will force a call to /pulls/comments/{comment_id}.
+                    review_comments.append({
+                        "id": comment.id,
+                        "url": comment.url,
+                        "review_id": comment.pull_request_review_id,
+                        "pr_url": comment.pull_request_url,
+                        "user_login": comment.user.login,
+                        "user_type": comment.user.type,
+                        "reactions": comment.reactions,
+                        "created_at": comment.created_at.isoformat(),
+                        "html_url": comment.html_url,
+                        "file_path": comment.path,
+                        "start_side": comment.start_side,
+                        "side": comment.side,
+                        "original_start_line": comment.original_start_line,
+                        "original_line": comment.original_line,
+                        "start_line": comment.start_line,
+                        "line": comment.line,
+                        "body": comment.body,
+                    })
 
-            except Exception:
-                print(f"Got error on review comment: {comment.url}")
-                print(traceback.format_exc())
+                except Exception:
+                    print(f"Got error on review comment: {comment.url}")
+                    print(traceback.format_exc())
 
-            # Skip any reviews that would explode our storage.
-            if len(review_comments) > MAX_COMMENTS_PER_REVIEW:
-                stats["reviews_too_many_comments"].append(review_json["id"])
-                skip_review = True
-                break
+                # Skip any reviews that would explode our storage.
+                if len(review_comments) > MAX_COMMENTS_PER_REVIEW:
+                    stats["reviews_too_many_comments"] += 1
+                    skip_review = True
+                    break
+
+        except Exception:
+            stats["reviews_could_not_reach"] += 1
+            skip_review = True
 
         if skip_review:
             continue
 
         if len(review_comments) == 0:
-            stats["reviews_no_comments"].append(review_json["id"])
+            stats["reviews_no_comments"] += 1
             continue
 
         stats["review_comments_total"] += len(review_comments)
@@ -148,7 +161,7 @@ def find_agent_review_comments(
                 # The assumption is that commits are returned in date-ascending order. Empirically this seems to be true.
                 # The API doesn't allow us to guarantee this unfortunately.
                 if latest_commit_date > commit_date:
-                    print("WARNING: Found an API call with commit dates out of order! Found SHA: {commit_sha}")
+                    print(f"WARNING: Found an API call with commit dates out of order! Found SHA: {commit_sha}")
                 else:
                     latest_commit_date = commit_date
                 
@@ -166,7 +179,7 @@ def find_agent_review_comments(
 
         # Skip reviews which have been force-pushed to exclude the reviewed commit.
         if not found_review_commit:
-            stats["reviews_with_rewritten_tree"].append(review_json["id"])
+            stats["reviews_with_rewritten_tree"] += 1
             continue
 
         # Stop if review didn't have any commits after the reviewed one.
@@ -237,6 +250,11 @@ if __name__ == '__main__':
 
     for review_file_path in sampled_pr_review_dir_path.iterdir():
         agent_name = review_file_path.stem
+        file_extension = review_file_path.suffix
+
+        # Skip other files in the archive
+        if file_extension != ".jsonl":
+            continue
 
         review_count = 0
         with open(review_file_path, "rb") as f:
