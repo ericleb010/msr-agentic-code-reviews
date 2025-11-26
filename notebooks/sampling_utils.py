@@ -106,6 +106,45 @@ def load_reviews(
 
     return reviews
 
+def load_review_comments(
+    review_comments_dir: str,
+    agent: str,
+) -> List[dict]:
+    """
+    Load all review comments for an agent
+
+    Args:
+        review_comments_dir: Directory containing review comment JSONL files
+        agent: Agent name
+    """
+    review_comments_file = os.path.join(review_comments_dir, f"{agent}.jsonl")
+    review_comments = []
+
+    with open(review_comments_file, "r") as f:
+        for line in f:
+            review_comments.append(json.loads(line))
+
+    return review_comments
+
+def load_post_review_patch(
+    pr_commits_dir: str,
+    agent: str,
+) -> List[dict]:
+    """
+    Load all post-review patches for a PR
+
+    Args:
+        pr_commits_dir: Directory containing PR commit JSONL files
+        agent: Agent name
+    """
+    pr_commits_file = os.path.join(pr_commits_dir, f"{agent}.jsonl")
+    pr_commits = []
+
+    with open(pr_commits_file, "r") as f:
+        for line in f:
+            pr_commits.append(json.loads(line))
+
+    return pr_commits
 
 def sample_per_agent_uniqueness(
     pr_dir: str,
@@ -327,6 +366,19 @@ def write_sampled_reviews(output_dir: str, agent: str, reviews: List[dict]) -> s
     with open(output_file, "w") as f:
         for review in reviews:
             json.dump(review, f)
+            f.write("\n")
+
+    return output_file.as_posix()
+
+def write_clone_pairs(output_dir: str, agent: str, pairs: List[dict]) -> str:
+    """Write clone pairs to output file"""
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
+
+    output_file = output_path / f"{agent}.jsonl"
+    with open(output_file, "w") as f:
+        for pair in pairs:
+            json.dump(pair, f)
             f.write("\n")
 
     return output_file.as_posix()

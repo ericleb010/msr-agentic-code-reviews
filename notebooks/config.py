@@ -15,6 +15,9 @@ AGENTS = [
 PR_DATA_DIR = "../data/pull_requests"
 REVIEW_DATA_DIR = "../data/pull_request_reviews"
 SAMPLED_OUTPUT_DIR = "../data/pull_request_reviews_sampled"
+REVIEW_COMMENT_OUTPUT_DIR = "../data/rq1_review_comments_sampled"
+PR_COMMIT_OUTPUT_DIR = "../data/rq1_review_commits_sampled"
+CLONE_PAIR_OUTPUT_DIR = "../data/rq1_clone_pairs"
 
 # Reproducibility
 RANDOM_SEED = 42
