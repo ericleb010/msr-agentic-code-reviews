@@ -3,4 +3,5 @@ pull_request_reviews
 pull_request_reviews_sampled
 rq1_review_comments_sampled
 rq1_review_commits_sampled
+rq1_clone_pairs
 rq2_response_comments_sampled
