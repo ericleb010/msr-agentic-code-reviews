@@ -146,6 +146,26 @@ def load_post_review_patch(
 
     return pr_commits
 
+def load_code_clone_pairs(
+    code_clones_annotated_dir: str,
+    agent: str,
+) -> List[dict]:
+    """
+    Load all annotated code clones for a PR
+
+    Args:
+        code_clones_annotated_dir: Directory containing annotated code clone JSONL files
+        agent: Agent name
+    """
+    code_clones_annotated_file = os.path.join(code_clones_annotated_dir, f"{agent}.jsonl")
+    code_clones_annotated = []
+
+    with open(code_clones_annotated_file, "r") as f:
+        for line in f:
+            code_clones_annotated.append(json.loads(line))
+
+    return code_clones_annotated
+
 def sample_per_agent_uniqueness(
     pr_dir: str,
     review_dir: str,
