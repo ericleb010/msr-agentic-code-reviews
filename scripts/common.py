@@ -12,6 +12,7 @@ sampled_pr_review_dir = os.path.join(os.path.dirname(__file__), "..", "data", "p
 sampled_pr_review_comment_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_review_comments_sampled")
 sampled_pr_review_commit_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_review_commits_sampled")
 clone_pairs_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_clone_pairs")
+clone_pairs_annotated_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_clone_pairs_annotated")
 sampled_pr_response_comments_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq2_response_comments_sampled")
 
 def load_env() -> Tuple[str]:
