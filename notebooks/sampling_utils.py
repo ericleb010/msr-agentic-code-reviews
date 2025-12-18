@@ -468,3 +468,45 @@ def validate_sample(pr_dir: str, sampled_reviews: List[dict], agent: str) -> Dic
     }
 
     return validation
+
+def get_actual_author_counts_from_clone_pairs(
+    clone_pairs_dir: str,
+    review_dir: str,
+    pr_dir: str,
+    agent: str,
+) -> int:
+    # Load clone pairs (has review_id)
+    clone_pairs_path = os.path.join(clone_pairs_dir, f"{agent}.jsonl")
+    if not os.path.exists(clone_pairs_path):
+        return 0
+
+    clone_pairs = load_code_clone_pairs(clone_pairs_dir, agent)
+
+    if len(clone_pairs) == 0:
+        return 0
+
+    # Get all review_ids in final dataset
+    review_ids = set(item["review_id"] for item in clone_pairs)
+
+    # Load reviews (has id and pr_id)
+    reviews = load_reviews(review_dir, agent, active_period=None)
+
+    # Map review_id -> pr_id
+    review_to_pr = {review["id"]: review["pr_id"] for review in reviews}
+
+    # Get PR IDs for reviews in final dataset
+    pr_ids = set()
+    for review_id in review_ids:
+        if review_id in review_to_pr:
+            pr_ids.add(review_to_pr[review_id])
+
+    # Load PRs (has id and author)
+    prs = load_pr_data(pr_dir, agent)
+
+    # Get unique authors for these PRs
+    authors = set()
+    for pr_id in pr_ids:
+        if pr_id in prs:
+            authors.add(prs[pr_id]["author"])
+
+    return len(authors)

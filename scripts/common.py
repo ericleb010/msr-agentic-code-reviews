@@ -15,6 +15,10 @@ clone_pairs_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_clo
 clone_pairs_annotated_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq1_clone_pairs_annotated")
 sampled_pr_response_comments_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq2_response_comments_sampled")
 
+# RQ3 - Semantic analysis
+rq3_review_threads_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq3_review_threads")
+rq3_classified_dir = os.path.join(os.path.dirname(__file__), "..", "data", "rq3_classified")
+
 def load_env() -> Tuple[str]:
     load_dotenv()
 
