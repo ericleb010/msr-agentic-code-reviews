@@ -17,4 +17,8 @@ collect_rq2:
 	make init
 	pipenv run python3 scripts/collect_rq2_response_comments.py
 
-.PHONY: init start collect_prs collect_rq1 collect_rq2 
+prepare_rq3:
+	make init
+	pipenv run python3 scripts/prepare_rq3_semantic_classification_data.py
+
+.PHONY: init start collect_prs collect_rq1 collect_rq2 prepare_rq3
