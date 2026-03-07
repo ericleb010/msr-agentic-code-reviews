@@ -1,4 +1,4 @@
-"""Shared configuration for MSR agentic code review analysis"""
+"""Shared configuration for agentic code review analysis"""
 
 # Agents to analyze
 AGENTS = [
