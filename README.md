@@ -1,4 +1,4 @@
-# msr-agentic-code-reviews
+# agentic-code-reviews
 
 Replication package for "Why Developers Reject Agentic Code Reviews: An Empirical Study of Code Review Agents on GitHub", submitted to ICSME 2026.
 
